@@ -1,10 +1,10 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from src.VAERegressor.layers.ViTEncoder import SpatialEncoder
-from src.VAERegressor.layers.CNNDecoder import Decoder
-from src.VAERegressor.layers.LatentMLP import LatentMLP
-from src.VAERegressor.layers.MOE import MoE
+from ..layers.ViTEncoder import SpatialEncoder
+from ..layers.CNNDecoder import Decoder
+from ..layers.LatentMLP import LatentMLP
+from ..layers.MOE import MoE
 
 
 class CMFuseWF(nn.Module):
