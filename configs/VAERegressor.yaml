@@ -1,0 +1,213 @@
+batch_size: 512
+epochs: 200
+patience: 15
+weight_decay: 0.0001 # 0.0001
+learning_rate: 0.001 # ViT: 0.001 MMRWF: 0.003
+lr_step_size: 10
+lr_gamma: 0.8
+stride: 1
+random_seed: 2026
+GPU: 1
+num_workers: 4
+pin_memory: True
+sigma: 1.5
+
+area_range: [110.1, 114.6, 34.4, 40.7] # (min_lon, max_lon, min_lat, max_lat) 山西：[110.1, 114.6, 34.4, 40.7] 山东：[115.0, 122.6, 34.1, 38.7]
+features:
+  nwp_sources:
+    # - "fengwu_ghr_9km_api"
+    - "gfs_global"
+    - "icon_global"
+    # - "ecmwf-ifs025"
+  gfs_global:
+    - "temperature_2m"
+    - "pressure_msl"
+    - "wind_speed_10m"
+    - "wind_direction_10m"
+    - "wind_speed_80m"
+    - "wind_direction_80m"
+    - "wind_speed_120m"
+    - "wind_direction_120m"
+  icon_global:
+    - "temperature_2m"
+    - "pressure_msl"
+    - "wind_speed_10m"
+    - "wind_direction_10m"
+    - "wind_speed_80m"
+    - "wind_direction_80m"
+    - "wind_speed_120m"
+    - "wind_direction_120m"
+  fengwu_ghr_9km_api:
+    - "u10"
+    - "v10"
+    - "u100"
+    - "v100"
+    - "t2m"
+    - "msl"
+  ecmwf-ifs025:
+    - "temperature_2m"
+    - "pressure_msl"
+    - "wind_speed_10m"
+    - "wind_direction_10m"
+    - "wind_speed_100m"
+    - "wind_direction_100m"
+
+features_category:
+  nwp_sources:
+    - "fengwu_ghr_9km_api"
+    - "gfs_global"
+    - "icon_global"
+  gfs_global:
+    temperature_2m: temperature
+    pressure_msl: pressure
+    wind_speed_10m: speed
+    wind_direction_10m: direction
+    wind_speed_80m: speed
+    wind_direction_80m: direction
+    wind_speed_120m: speed
+    wind_direction_120m: direction
+  icon_global:
+    temperature_2m: temperature
+    pressure_msl: pressure
+    wind_speed_10m: speed
+    wind_direction_10m: direction
+    wind_speed_80m: speed
+    wind_direction_80m: direction
+    wind_speed_120m: speed
+    wind_direction_120m: direction
+  fengwu_ghr_9km_api:
+    u10: speed
+    v10: speed
+    u100: speed
+    v100: speed
+    t2m: temperature
+    msl: pressure
+
+# table prediction model
+# VAE、ViT
+# temporal model 
+# VAEv3
+is_temporal:
+  VAE: False
+  ViT: False
+  VAEv3: True
+  VAEv4: False
+  VAEv5: False
+  VAEv6: False
+  VAEv7: False
+  MMRWF: True
+  STFormer: True
+  EfficientSCI: True
+
+trainer:
+  VAE: VAE
+  ViT: VAE
+  VAEv3: VAE
+  VAEv4: VQ_VAE
+  VAEv5: VAE
+  VAEv6: VAE_MOE
+  VAEv7: VAE_MOE_TwoStage
+  MMRWF: SpatialTemporal
+  STFormer: TraditionalST
+  EfficientSCI: TraditionalST
+
+model:
+  name: MMRWF # VAE、ViT, VAEv3, VAEv4
+  VAE_params:
+    input_channels: 9
+    H: 48
+    W: 64
+    latent_dim: 1024
+  ViT_params:
+    input_channels: 9
+    H: 48
+    W: 64
+    latent_dim: 1024  # 256 512 1024
+    patch_size: 4 # 4 8 16
+    embed_dim: 256 # 256 512 1024
+    num_heads: 4 # 1 2 4
+    num_layers: 1 # 1 2 4
+  VAEv3_params:
+    input_channels: 9
+    history_window: 0
+    future_window: 0
+    H: 48
+    W: 64
+    latent_dim: 1024  # 256 512 1024
+    patch_size: 4 # 4 8 16
+    embed_dim: 256 # 256 512 1024
+    num_heads: 1 # 1 2 4
+    num_layers: 1 # 1 2 4
+  VAEv4_params:
+    input_channels: 9
+    K: 128
+    H: 48
+    W: 64
+    latent_dim: 256  # 256 512 1024
+    patch_size: 4 # 4 8 16
+    embed_dim: 256 # 256 512 1024
+    num_heads: 1 # 1 2 4
+    num_layers: 1 # 1 2 4
+  VAEv5_params:
+    input_channels: 9
+    H: 48
+    W: 64
+    latent_dim: 512  # 256 512 1024
+    patch_size: 4 # 4 8 16
+    embed_dim: 256 # 256 512 1024
+    num_heads: 1 # 1 2 4
+    num_layers: 1 # 1 2 4
+  VAEv6_params:
+    input_channels: 9
+    H: 48
+    W: 64
+    latent_dim: 1024  # 256 512 1024
+    patch_size: 4 # 4 8 16
+    embed_dim: 256 # 256 512 1024
+    num_heads: 1 # 1 2 4
+    num_layers: 1 # 1 2 4
+    num_experts: 5
+    top_k: 3
+  VAEv7_params:
+    input_channels: 9
+    H: 48
+    W: 64
+    latent_dim: 1024  # 256 512 1024
+    patch_size: 4 # 4 8 16
+    embed_dim: 256 # 256 512 1024
+    num_heads: 1 # 1 2 4
+    num_layers: 1 # 1 2 4
+    num_experts: 5
+    top_k: 4
+  MMRWF_params:
+    input_channels: 9
+    history_window: 96
+    channel_order: []
+    H: 48
+    W: 64
+    latent_dim: 1024  # 256 512 1024
+    patch_size: 4 # 4 8 16
+    embed_dim: 256 # 256 512 1024
+    temporal_dim: 16
+    temporal_patch_size: 8
+    temporal_layers: 1
+    num_heads: 1 # 1 2 4
+    num_layers: 1 # 1 2 4
+    num_experts: 5
+    top_k: 3
+  STFormer_params:
+    input_channels: 9
+    history_window: 0
+    H: 48
+    W: 64
+    units: 1
+    dim: 48
+    frames: 96
+  EfficientSCI_params:
+    input_channels: 9
+    history_window: 0
+    H: 48
+    W: 64
+    dim: 48
+    stage_num: 1
+    depth_num: [1, 1]
