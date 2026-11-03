@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.distributions.normal import Normal
-from src.VAERegressor.layers.RegressionHead import RegressionHead
+from .RegressionHead import RegressionHead
 
 
 class SparseDispatcher(object):
@@ -48,7 +48,9 @@ class SparseDispatcher(object):
         # get according batch index for each expert
         self._batch_index = torch.nonzero(gates)[index_sorted_experts[:, 1], 0]
         # calculate num samples that each expert gets
-        self._part_sizes = (gates > 0).sum(0).tolist()
+        # ponytail: 与 _batch_index 同源统计（都用上面这次 nonzero 的结果），
+        # 避免在 CUDA+AMP 下 gates>0 与 nonzero 两次读取不一致导致 split 崩溃
+        self._part_sizes = torch.bincount(self._expert_index.flatten(), minlength=self._num_experts).tolist()
         # expand gates to match with self._batch_index
         gates_exp = gates[self._batch_index.flatten()]
         self._nonzero_gates = torch.gather(gates_exp, 1, self._expert_index)
@@ -256,3 +258,21 @@ class MoE(nn.Module):
 
       # Return prediction, balancing loss, AND original gates for analysis
       return y, orig_gates, loss
+
+
+class EventMoE(nn.Module):
+    """双组专家 MoE：通用预测专家组 + 异常事件特殊专家组。
+
+    两组各自持有独立的门控与负载均衡（复用 MoE），返回两组各自的融合输出，
+    融合权重（y1/y2 如何组合）由上层模型根据事件概率决定。
+    """
+    def __init__(self, latent_dim, num_general_experts=4, top_k_general=3,
+                 num_anomaly_experts=2, top_k_anomaly=1, noisy_gating=True):
+        super().__init__()
+        self.general = MoE(latent_dim, num_experts=num_general_experts, noisy_gating=noisy_gating, k=top_k_general)
+        self.anomaly = MoE(latent_dim, num_experts=num_anomaly_experts, noisy_gating=noisy_gating, k=top_k_anomaly)
+
+    def forward(self, x):
+        y1, gates1, lb1 = self.general(x)
+        y2, gates2, lb2 = self.anomaly(x)
+        return y1, y2, gates1, gates2, lb1 + lb2

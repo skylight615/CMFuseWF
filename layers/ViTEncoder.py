@@ -4,7 +4,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from einops.layers.torch import Rearrange
 from einops import repeat, rearrange
-from src.VAERegressor.layers.HistoryAttention import HistoryInfoLayer
+from .HistoryAttention import HistoryInfoLayer
 
 class WeatherPatchEmbedding(nn.Module):
     def __init__(

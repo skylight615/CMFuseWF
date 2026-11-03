@@ -96,6 +96,7 @@ is_temporal:
   VAEv6: False
   VAEv7: False
   MMRWF: True
+  CMFuseWF_EAE: True
   STFormer: True
   EfficientSCI: True
 
@@ -108,6 +109,7 @@ trainer:
   VAEv6: VAE_MOE
   VAEv7: VAE_MOE_TwoStage
   MMRWF: SpatialTemporal
+  CMFuseWF_EAE: SpatialTemporalEvent
   STFormer: TraditionalST
   EfficientSCI: TraditionalST
 
@@ -195,6 +197,30 @@ model:
     num_layers: 1 # 1 2 4
     num_experts: 5
     top_k: 3
+  CMFuseWF_EAE_params:
+    input_channels: 9
+    history_window: 96
+    channel_order: []
+    H: 48
+    W: 64
+    latent_dim: 1024  # 256 512 1024
+    patch_size: 4 # 4 8 16
+    embed_dim: 256 # 256 512 1024
+    temporal_dim: 16
+    temporal_patch_size: 8
+    temporal_layers: 1
+    num_heads: 1 # 1 2 4
+    num_layers: 1 # 1 2 4
+    # 双组专家
+    num_general_experts: 4
+    top_k_general: 3
+    num_anomaly_experts: 2
+    top_k_anomaly: 1
+    # 异常事件建模
+    event_threshold: 0.5   # 推理时 p 超过该阈值才启用异常专家
+    fusion_mode: blend     # blend: (1-p)*y1+p*y2 / hard: 超阈值直接 y2
+    event_loss_weight: 1.0
+    event_pos_weight: null # null 时按训练集正负比自动计算
   STFormer_params:
     input_channels: 9
     history_window: 0
